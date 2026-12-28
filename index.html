@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<!-- skills: ecommoda-html-builder v8.7.0 · ecommoda-constants v3.1.0 · ecommoda-worker-builder v3.7.1 — 09-11-2026 -->
+<!-- skills: ecommoda-html-builder v10.7.0 (28-12-2026) · ecommoda-constants v3.1.0 · ecommoda-worker-builder v3.7.1 — 09-11-2026 -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Pre-Register Payment — COD</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -17,9 +17,9 @@
     --border-focus: #a855f7;
     --text: #1a1a2e;
     --text-primary: #1a1a2e;
-    --text-secondary: #6b7280;
-    --text-dim: #6b7280;
-    --text-muted: #9ca3af;
+    --text-secondary: #4b5563;   /* S48 — الرمادي الباهت القديم اتشال (08-10-2026) */
+    --text-dim: #4b5563;
+    --text-muted: #4b5563;
     --success: #16a34a;
     --success-bg: #f0fdf4;
     --success-border: #bbf7d0;
@@ -70,6 +70,10 @@
     --green-border: #bbf7d0;
     --amber-light: #fffbeb;
     --amber-bg: #fffbeb;
+    --amber-border: #fde68a;
+    --amber-dark: #92400e;
+    --accent-hover: #f3e8ff;
+    --accent-hover-border: #d8b4fe;
     --purple-light: #faf5ff;
     --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
     --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.04);
@@ -585,10 +589,24 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
   .login-version { position: absolute; top: 58px; left: 18px; font-size: 11px; font-weight: 700; color: var(--text-muted); font-family: var(--mono); }
 
   /* ── الفحص الذاتي في الإعدادات ── */
-  .diag-line { display: flex; gap: 6px; align-items: flex-start; padding: 3px 0; }
-  .diag-line .d-ic { flex-shrink: 0; }
-  .diag-line .d-nm { font-weight: 700; min-width: 128px; }
-  .diag-line .d-in { color: var(--text-secondary); word-break: break-word; }
+  /* ── فحص النظام — جوّه نافذة الإعدادات (modals-patterns.md § 1ب — Standards #55) ── */
+  .diag-field { border-top: 1.5px solid var(--border); padding-top: 12px; }
+  .btn-diag { padding: 9px 14px; background: var(--accent-light); color: var(--accent); border: 1.5px solid var(--accent-border); border-radius: var(--radius-sm); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s, border-color .15s; }
+  .btn-diag:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover-border); }
+  .btn-diag:disabled { opacity: .5; cursor: not-allowed; }
+  .diag-result { display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.7; }
+  .diag-result:empty { display: none; }
+  .diag-summary { padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--surface-2); font-weight: 700; }
+  .diag-summary.ok   { background: var(--green-light); border-color: var(--green-border); }
+  .diag-summary.warn { background: var(--amber-light); border-color: var(--amber-border); }
+  .diag-summary.fail { background: var(--red-light);   border-color: var(--red-border); }
+  .diag-row { padding: 2px 8px; border-radius: var(--radius-sm); overflow-wrap: anywhere; }
+  .diag-row.fail { background: var(--red-light); }
+  .diag-row.warn { background: var(--amber-light); }
+  .diag-row summary { cursor: pointer; }
+  .diag-val { unicode-bidi: isolate; }
+  .diag-long { max-height: 180px; overflow-y: auto; margin-top: 4px; padding: 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  .diag-long[dir="ltr"] { text-align: left; }
 
   /* ── Toast ── */
   .toast {
@@ -600,6 +618,14 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
     font-family: var(--mono); box-shadow: var(--shadow-md);
   }
   .toast.show { opacity: 1; }
+  /* أنواع التوست — الأربعة الرسميين + الأسماء البديلة (Standards #41). نوع مش معرّف = خلفية شفافة ونص أبيض = فشل صامت */
+  .toast-success { background: var(--success); }
+  .toast-error   { background: var(--red); }
+  .toast-warning { background: var(--gold); }
+  .toast-neutral { background: var(--neutral); }
+  .toast-warn    { background: var(--gold); }
+  .toast-info    { background: var(--purple); }
+  .toast-ok      { background: var(--purple); }
 
 
   .input-group { margin-bottom: 0.75rem; }
@@ -667,15 +693,18 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
      ══════════════════════════════════════════════════════ */
   .settings-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 600; display: none; align-items: center; justify-content: center; padding: 20px; }
   .settings-overlay.open { display: flex; }
-  .settings-modal { background: var(--bg-card); border-radius: 16px; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,.18); animation: modalIn .2s ease; overflow: hidden; }
+  .settings-modal { background: var(--bg-card); border-radius: 16px; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(0,0,0,.18); animation: modalIn .2s ease; overflow: hidden;
+    /* الارتفاع محدود بالشاشة: الهيدر والفوتر ثابتين والجسم بس هو اللي بيتمرر (modals-patterns.md § 1 — Standards #54) */
+    display: flex; flex-direction: column; max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); }
   @keyframes modalIn { from { transform: scale(.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-  .settings-modal-hdr { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); font-size: 15px; font-weight: 700; }
-  .settings-modal-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .settings-modal-hdr { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); font-size: 15px; font-weight: 700; flex-shrink: 0; }
+  .settings-modal-body { padding: 20px; display: flex; flex-direction: column; gap: 14px; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .settings-modal-body > * { flex-shrink: 0; }
   .settings-field { display: flex; flex-direction: column; gap: 5px; }
   .settings-label { font-size: 10px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .5px; }
   .settings-input { border: 1.5px solid var(--border-strong); border-radius: 8px; padding: 9px 11px; font-family: var(--mono); font-size: 12px; color: var(--text-primary); outline: none; width: 100%; direction: ltr; background: var(--bg-card); transition: border-color .15s; }
   .settings-input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(124,58,237,.08); }
-  .settings-modal-ftr { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+  .settings-modal-ftr { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; flex-shrink: 0; }
   .btn-modal-cancel { padding: 8px 14px; background: transparent; color: var(--text-secondary); border: 1px solid var(--border-strong); border-radius: 8px; font-family: inherit; font-size: 12px; cursor: pointer; }
   .btn-modal-cancel:hover { color: var(--text-primary); }
   .btn-modal-save { padding: 8px 18px; background: var(--purple); color: #fff; border: none; border-radius: 8px; font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer; transition: background .15s; }
@@ -710,8 +739,15 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
   .login-top { padding-top: 12px; display: flex; flex-direction: column; align-items: center; text-align: center; }
   .login-icon  { font-size: 34px; line-height: 1; margin-bottom: 14px; }
   .login-title { font-size: 19px; font-weight: 900; letter-spacing: -.1px; }
-  .login-desc  { font-size: 13px; color: var(--text-secondary); font-weight: 600; margin-top: 5px; }
-  .login-sub   { min-height: 22px; margin-top: 4px; color: var(--text-muted); font-size: 12px; font-weight: 600; text-align: center; line-height: 1.7; }
+  /* سطر إرشاد واحد بس (#loginSub) — .login-desc اتشال (Standards #58) */
+  .login-sub   { min-height: 22px; margin-top: 8px; color: var(--text-muted); font-size: 12px; font-weight: 600; text-align: center; line-height: 1.7; }
+  /* Quick-Pick Chips (Standards #58) — آخر 2 موظفين دخلوا على الأداة/الجهاز ده. وضع 'employee' بس */
+  .quick-pick       { display: flex; flex-direction: column; gap: 7px; }
+  .quick-pick-label { font-size: 12px; font-weight: 800; color: var(--text-secondary); text-align: right; }
+  .quick-pick-row   { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  .qp-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; background: var(--accent-light); border: 1.5px solid var(--accent-border); color: var(--accent); font-family: var(--font); font-size: 13px; font-weight: 700; cursor: pointer; transition: opacity .15s; }
+  .qp-chip:hover     { opacity: .82; }
+  .qp-chip:disabled  { opacity: .5; cursor: not-allowed; }
   .login-body  { margin-top: 22px; display: flex; flex-direction: column; gap: 14px; }
   .login-field { display: flex; flex-direction: column; gap: 7px; }
   .login-field label { display: block; font-size: 11px; font-weight: 800; color: var(--text-secondary); letter-spacing: .3px; }
@@ -725,7 +761,6 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
   .pin-zone { display: none; flex-direction: column; gap: 12px; animation: pinZoneIn .16s ease; }
   .pin-zone.visible { display: flex; }
   @keyframes pinZoneIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-  .pin-label { font-size: 12px; font-weight: 800; color: var(--text-secondary); text-align: right; margin-top: 2px; }
   .pin-slots { display: flex; justify-content: center; gap: 9px; direction: ltr; }
   .pin-slot { width: 48px; height: 48px; border-radius: 10px; border: 1.5px solid var(--border-strong); background: var(--bg-input); display: grid; place-items: center; font-family: var(--mono); font-size: 22px; font-weight: 800; color: var(--accent); transition: all .15s; user-select: none; }
   .pin-slot.empty::before  { content: '_'; transform: translateY(-2px); color: var(--accent); opacity: .75; font-size: 18px; }
@@ -752,11 +787,40 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
   .login-secondary { display: none; align-items: center; justify-content: center; width: 100%; min-height: 42px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--bg-card); color: var(--text-secondary); font-family: var(--font); font-size: 12px; font-weight: 800; cursor: pointer; transition: all .15s; }
   .login-secondary.visible { display: inline-flex; }
   .login-secondary:hover   { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+  /* ── Idle logout (§IDLE-JS — Standards #52) — banner + login notice ── */
+  .idle-warn {
+    display: none; position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+    z-index: 9000;               /* فوق كل الـ modals (600) وتحت الـ toast — rule 17 */
+    width: min(92vw, 440px);
+    background: var(--amber-light); border: 1px solid var(--amber-border); color: var(--amber-dark);
+    border-radius: 12px; padding: 12px 14px; box-shadow: 0 6px 24px rgba(0,0,0,.18);
+    text-align: center; line-height: 1.7; font-weight: 800; font-size: 13px;
+  }
+  .idle-warn.visible { display: block; }
+  .idle-warn .idle-ask { font-weight: 900; font-size: 14px; }
+  .idle-warn button {
+    margin-top: 8px; min-height: 44px; padding: 0 22px; border: none; border-radius: 10px;
+    background: var(--accent); color: var(--on-accent);
+    font-family: var(--font); font-size: 14px; font-weight: 900; cursor: pointer;
+  }
+  .login-notice {
+    display: none; border-radius: 10px; border: 1px solid var(--amber-border);
+    background: var(--amber-light); color: var(--amber-dark);
+    padding: 9px 12px; font-size: 12px; font-weight: 800; text-align: center; line-height: 1.6;
+  }
+  .login-notice.visible { display: block; }
 </style>
 </head>
 <body>
 
 <div class="toast" id="toast"></div>
+
+<!-- Idle warning banner — §IDLE-JS (z-index 9000). النص بيتملا من JS. -->
+<div class="idle-warn" id="idleWarn" role="alert">
+  <div id="idleWarnText"></div>
+  <div class="idle-ask" id="idleWarnAsk"></div>
+  <button type="button" onclick="idleStay()">أنا موجود</button>
+</div>
 
 <!-- ══════════════════════════════════════════════════════
      LOGIN SCREEN
@@ -768,20 +832,25 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
     <div class="login-top">
       <div class="login-icon">📋</div>
       <div class="login-title">Pre-Register Payment</div>
-      <div class="login-desc">تسجيل الدفع على شوبيفاي بدون تحصيل فعلي</div>
-      <div class="login-sub" id="loginSub">اختر اسمك للمتابعة</div>
+      <div class="login-sub" id="loginSub"></div><!-- سطر الإرشاد الوحيد (Standards #58) — فاضي في وضع 'employee': الإرشاد في placeholder القايمة (#34) -->
     </div>
     <div class="login-body">
+      <!-- Quick-pick chips (Standards #58) — آخر 2 موظفين دخلوا على الجهاز ده. الضغط بيعدّي على handleEmployeeChange() العادي -->
+      <div class="quick-pick" id="quickPick" style="display:none;">
+        <div class="quick-pick-label">اختيار سريع</div>
+        <div class="quick-pick-row" id="quickPickRow"></div>
+      </div>
+      <!-- Employee dropdown — من غير <label> (Standards #34): الـ placeholder هو الإرشاد -->
       <div class="login-field">
-        <label for="loginSelect">الموظف</label>
-        <select id="loginSelect" onchange="handleEmployeeChange()" disabled>
-          <option value="">— اختر —</option>
+        <select aria-label="اختيار الموظف" id="loginSelect" onchange="handleEmployeeChange()" disabled>
+          <option value="">اختر اسمك للمتابعة</option>
         </select>
         <div class="login-status warn" id="loginStatus">الإعدادات غير مكتملة — افتح الإعدادات أولاً.</div>
       </div>
+      <!-- Alert — MUST stay OUTSIDE .pin-zone (visible in step 1 too) -->
+      <div class="login-notice" id="loginNotice"></div>
       <div class="login-alert" id="loginAlert"></div>
       <div class="pin-zone" id="pinZone">
-        <div class="pin-label" id="pinLabel">أدخل الـ PIN</div>
         <div class="pin-slots" id="pinSlots">
           <div class="pin-slot empty" id="pinSlot0"></div>
           <div class="pin-slot empty" id="pinSlot1"></div>
@@ -803,7 +872,7 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
           <button class="pin-key utility" onclick="pressPinKey('back')">←</button>
         </div>
         <button class="login-primary visible" id="loginPrimaryBtn" onclick="handlePrimaryLoginAction()" disabled>دخول</button>
-        <button class="login-secondary" id="loginSecondaryBtn" onclick="restartNewPinFlow()">الرجوع لإدخال PIN جديد</button>
+        <button class="login-secondary" id="loginSecondaryBtn" onclick="restartNewPinFlow()">الرجوع لإدخال رقم سري جديد</button>
       </div>
     </div>
   </div>
@@ -1107,10 +1176,10 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
         <label class="settings-label">WORKER SECRET</label>
         <input type="password" class="settings-input" id="cfgSecret">
       </div>
-      <div class="settings-field" style="border-top:1.5px solid var(--border);padding-top:12px;margin-top:4px;">
+      <div class="settings-field diag-field">
         <label class="settings-label">فحص النظام</label>
-        <button class="hbtn" id="diagBtn" onclick="runDiag()">🩺 افحص الأداة والاتصالات</button>
-        <div id="diagResult" style="margin-top:10px;font-size:12px;line-height:1.7;"></div>
+        <button class="btn-diag" id="diagBtn" type="button" onclick="runDiag()">🩺 افحص الأداة والاتصالات</button>
+        <div class="diag-result" id="diagResult"></div>
       </div>
     </div>
     <div class="settings-modal-ftr">
@@ -1175,12 +1244,12 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
         <div class="about-sec-body">
           <h4>FEATURE MAP</h4>
           <ul>
-            <li><code>§AUTH-JS</code> — Universal D1 Auth (login بالـ PIN، 4 حالات)</li>
+            <li><code>§AUTH-JS</code> — Universal D1 Auth (دخول بالرقم السري، 4 حالات + اختيار سريع لآخر موظفين) · <code>§IDLE-JS</code> خروج تلقائي بعد ٦٠ دقيقة (واقف أثناء التسجيل والحذف)</li>
             <li><code>§TOOL-JS</code> — البحث عن الأوردر وعرضه وتسجيل الدفع</li>
             <li><code>§TABS-JS</code> — <code>switchMainTab</code> (lazy load للسجل) · <code>onPageScroll</code> بعتبتين (الباند مقيس بـ <code>measureSticky()</code>) + rAF · chip التاب الحالي</li>
             <li><code>§LOG-JS</code> — جدول السجل (الكائن <code>LG</code>) بنفس معيار تاب المعلّقة: فلاتر رأس العمود · <code>filterParams()</code> (مصدر واحد للفلاتر في <code>get_logs</code> و<code>get_logs_count</code> و<code>get_logs_facets</code> والتصدير) · <code>fetchNow()</code> · <code>toggleSort</code> · <code>exportLogXLSX</code></li>
             <li><code>§PENDING-JS</code> — تابا «المعلّقة» و«المحصّلة» (<code>makePD(P, cfg)</code> بنسختين: <code>PD</code> و<code>PC</code>): كل عمود بفلتر ما عدا «إجراء» (<code>COLS</code> · <code>MS_KEYS</code>/<code>NUM_KEYS</code>/<code>Q_KEYS</code>/<code>DATE_KEYS</code>/<code>TIME_KEYS</code>) · <code>params()</code> (مصدر واحد للفلاتر) · <code>fetchNow()</code> (آخر طلب بس هو اللي بيتعرض) · قوايم رأس العمود <code>openPop()</code>/<code>buildPop()</code> · <code>toggleSort()</code> · محرّك عرض الأعمدة <code>effective()</code>/<code>applyW()</code> · <code>liveBlockedMsg()</code> لرسالة سقف الفلاتر الحية · lazy عند فتح التاب</li>
-            <li><code>apiRequest</code> — الطبقة اللي بتفرّق: الـ Worker رد بخطأ / شبكة أو CORS / رد مش JSON</li>
+            <li><code>apiRequest</code> — الطبقة اللي بتفرّق: الـ Worker رد بخطأ / شبكة أو CORS / رد مش JSON — بمهلة <code>API_TIMEOUT_MS</code> = ٩٠ ث</li>
             <li><code>checkWorkerVersion</code> + <code>runDiag</code> — حارس النسخة والفحص الذاتي</li>
           </ul>
 
@@ -1191,7 +1260,7 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
             <li><code>TOOL_VERSION</code> — مصدر واحد لرقم نسخة الواجهة (الهيدر + بادج الـ Changelog + شاشة اللوجن)</li>
             <li><code>MIN_WORKER_VERSION</code> — أقل نسخة Worker مقبولة. <b>مالهاش علاقة بـ <code>TOOL_VERSION</code></b> — متزامنهمش</li>
             <li><code>WORKER_URL</code> — ثابت في الكود، مش حقل إعدادات ولا localStorage</li>
-            <li><code>LS_SECRET = 'prereg_worker_secret'</code> — المفتاح الوحيد في localStorage</li>
+            <li><code>LS_SECRET = 'prereg_worker_secret'</code> — السر الوحيد في localStorage، وجنبه آخر موظفين دخلوا (<code>prereg_recent_users</code>) وعروض أعمدة الجداول</li>
           </ul>
 
           <h4>NOTES</h4>
@@ -1202,7 +1271,7 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
             <li>بيانات العميل (الاسم/التليفون): الواجهة جاهزة لعرضها لو الـ Worker بعتها، لكن <code>preview</code> <b>مش بيرجّعها حاليًا</b> — الصندوق بيفضل مخفي. إضافتها محتاجة صلاحية <code>read_customers</code> على تطبيق شوبيفاي، وقرار صريح لأنها بيانات شخصية.</li>
             <li>الوقت كله بتوقيت القاهرة عبر <code>cairoParts()</code> (<code>Intl</code> · <code>Africa/Cairo</code> — محسوب مش إزاحة ثابتة) — مش توقيت جهاز الموظف.</li>
             <li><b>الفلترة والعدّ والترتيب في السجل كلهم server-side</b> — السجل مقسّم صفحات، والفلترة في المتصفح كانت هتخلي «النتائج» تعدّ الصفحة مش القاعدة.</li>
-            <li>فلتر <code>من/إلى تاريخ</code> بيتقارن بـ <code>timestamp</code> المخزّن (UTC) والعرض بتوقيت القاهرة (+3) — عملية بعد ٩ مساءً ممكن تقع في يوم UTC اللي بعده. مقبول لفلتر بالأيام.</li>
+            <li>فلتر <code>من/إلى تاريخ</code> = <b>يوم بتوقيت القاهرة</b> (UTC+2 شتاءً / +3 صيفًا): الـ Worker بيحسب حدود اليوم بـ <code>cairoMidnightUTC()</code> ويقارنها بـ <code>timestamp</code> المخزّن (UTC).</li>
             <li>الأعمدة المشتقّة من <code>extra</code> (المندوب · الشحن · المنتجات) في السجل <b>مش قابلة للترتيب</b> — مش أعمدة في جدول D1، عشان كده مالهاش سهم ترتيب.</li>
             <li><b>فلاتر شوبيفاي الحية (المندوب · شوبيفاي الآن · S1 · S2):</b> محتاجة نداء شوبيفاي لكل الأوردرات المطابقة للفلاتر التانية، فالـ Worker بيحدّها بـ ٢٥٠ (<code>PD_LIVE_FILTER_CAP</code>) ويرجّع <code>liveBlocked</code> صريح لو اتجاوزت — مفيش فلترة صامتة على جزء من البيانات. المجموعة ٥٠ أوردر (<code>LIVE_CHUNK</code>) بالتسلسل، وكاش ٢ دقيقة في ذاكرة الـ isolate بس.</li>
             <li><b>عمود التحصيل</b> = <code>value_after</code> من صف <code>cod_payment/payment</code> (مبلغ الأوردر ده) — مش إجمالي الجلسة، ومش بيعرض طرق الدفع.</li>
@@ -1228,7 +1297,23 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
 
       <div class="cl-version-block">
         <div class="cl-version-row">
-          <span class="cl-ver-badge" id="clLatestBadge">v2.8.0</span>
+          <span class="cl-ver-badge" id="clLatestBadge">v2.9.0</span>
+          <span class="cl-ver-date">28-12-2026</span>
+        </div>
+        <ul class="cl-items">
+          <li class="cl-item"><span class="cl-tag new">جديد</span><span><b>خروج تلقائي بعد ٦٠ دقيقة عدم نشاط</b> بتحذير قبلها بدقيقة («أنا موجود»). الخروج اليدوي بقى فوري من غير سؤال — وممنوع أثناء التسجيل أو الحذف</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>شاشة الدخول: «الرقم السري» بدل PIN · اختيار سريع لآخر موظفين دخلوا على الجهاز · الإرشاد في القايمة نفسها وسطر الوصف الثابت اتشال</span></li>
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>رسالة «الحساب موقوف» / «المستخدم غير موجود» كانت بتظهر وتتمسح في نفس اللحظة — دلوقتي بتفضل ظاهرة، والقايمة والكيباد مقفولين أثناء أي نداء</span></li>
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>الرقم السري الغلط في الدخول كان بيطلّع «الـ Worker Secret غلط» — دلوقتي بيطلّع رسالة الرقم السري</span></li>
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>نداء الـ Worker بقى له مهلة ٩٠ ثانية برسالة واضحة (بدل انتظار مفتوح)، والإعدادات مابقتش بتفتح لوحدها على جهاز جديد</span></li>
+          <li class="cl-item"><span class="cl-tag fix">إصلاح</span><span>نافذة الإعدادات: ارتفاعها محدود بالشاشة والجسم بيتمرر — نتيجة الفحص الطويلة ماعادتش بتخبّي «حفظ» و ✕</span></li>
+          <li class="cl-item"><span class="cl-tag change">تغيير</span><span>فحص النظام بالعرض الموحّد (ملخص · الفشل الأول · القيم الطويلة مطوية) · ألوان التوست بأنواعها الرسمية · الرمادي الباهت بقى أغمق للقراية</span></li>
+        </ul>
+      </div>
+
+      <div class="cl-version-block">
+        <div class="cl-version-row">
+          <span class="cl-ver-badge old">v2.8.0</span>
           <span class="cl-ver-date">10-11-2026</span>
         </div>
         <ul class="cl-items">
@@ -1425,7 +1510,7 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
     </div>
     <div class="confirm-modal-body">
       <div id="delMsg"></div>
-      <label class="settings-label" for="delPin" style="display:block;margin-top:12px">الـ PIN بتاعك للتأكيد</label>
+      <label class="settings-label" for="delPin" style="display:block;margin-top:12px">الرقم السري بتاعك للتأكيد</label>
       <input type="password" inputmode="numeric" autocomplete="off" class="settings-input" id="delPin" maxlength="12">
       <div id="delErr" style="color:var(--red);font-size:12px;margin-top:8px;min-height:16px"></div>
     </div>
@@ -1443,7 +1528,7 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
   // CONFIG
   // ══════════════════════════════════════════════════════════════
   // مصدر واحد لرقم النسخة — الهيدر وبادج الـ Changelog ونص اللوجن بيتقروا منه
-  const TOOL_VERSION = '2.8.0';
+  const TOOL_VERSION = '2.9.0';
   // أقل نسخة Worker الواجهة دي بتشتغل معاها (ضافت get_config/diag وعقد التصدير).
   // ⚠️ لو ضفت endpoint جديد في الـ Worker والصفحة اعتمدت عليه، ارفع الرقم ده.
   const MIN_WORKER_VERSION = '2.9.0';   // النسخة اللي فيها scope=pending|collected + المندوب الحي (custom.courier) في live + delete_preregister (وبعد شيل العميل/custs)
@@ -1547,14 +1632,14 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
   async function confirmDelete() {
     if (!delCtx || delBusy) return;
     const pin = $('delPin').value.trim();
-    if (!pin) { $('delErr').textContent = 'اكتب الـ PIN'; return; }
+    if (!pin) { $('delErr').textContent = 'اكتب الرقم السري'; return; }
     if (!currentEmployee) { $('delErr').textContent = 'سجّل دخول أولاً'; return; }
     delBusy = true; $('delOkBtn').disabled = true; $('delErr').textContent = '';
     try {
       const r = await apiPost('delete_preregister', { orderId: delCtx.orderId, username: currentEmployee.username, pin });
       const done = delCtx.onDone;
       delBusy = false; closeDeleteModal();
-      showToast(`🗑 اتحذف سجل الأوردر ${r.orderName || r.orderId} (${r.deleted} صف)`, 'ok');
+      showToast(`🗑 اتحذف سجل الأوردر ${r.orderName || r.orderId} (${r.deleted} صف)`, 'success');
       if (done) done();
     } catch (e) {
       $('delErr').textContent = e.message;   // PIN غلط / المفتاح لسه في KV / اتحصّل — رسالة الـ Worker بالظبط
@@ -1570,32 +1655,46 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
   // الطبقة اللي بتفرّق أنواع الفشل. `await resp.json()` المباشرة كانت بتخلط
   // تلاتة في رسالة واحدة غامضة: الـ Worker رد بخطأ · الشبكة/CORS رافضة ·
   // الرد مش JSON أصلاً (صفحة خطأ HTML مثلاً).
+  // 🟠 المهلة (H-7 · templates/21): من غيرها Worker واقف = spinner بيلف دقايق، والموظف بيعمل refresh
+  // وسط عملية كتابة. نص رسالة المهلة جزء من القاعدة — العملية ممكن تكون تمّت.
+  const API_TIMEOUT_MS = 90000;   // طويلة عن قصد: القطع بدري أسوأ من الانتظار
   async function apiRequest(action, { method = 'GET', body = null, params = {} } = {}) {
     if (!isConfigured()) { openSettings(); throw new Error('الإعدادات غير مكتملة — افتح الإعدادات وأدخل الـ Secret'); }
     const { workerUrl, workerSecret } = getConfig();
     const qs  = new URLSearchParams({ action, ...params });
     const url = `${workerUrl}?${qs}`;
 
-    let resp;
+    const ctrl  = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), API_TIMEOUT_MS);
+    let resp, text;
     try {
       resp = await fetch(url, {
         method,
         headers: Object.assign({ 'Authorization': `Bearer ${workerSecret}` },
                                body ? { 'Content-Type': 'application/json' } : {}),
         body: body ? JSON.stringify(body) : undefined,
+        signal: ctrl.signal,
       });
+      text = await resp.text();               // المهلة بتغطي قراءة الرد كمان
     } catch (e) {
+      if (e.name === 'AbortError')
+        throw new Error(`الـ Worker ما ردّش خلال ${API_TIMEOUT_MS / 1000} ثانية — `
+          + `راجع تاب السجل قبل ما تعيد المحاولة: ممكن تكون العملية تمّت`);
       throw new Error('تعذّر الوصول للـ Worker (شبكة أو CORS) — ' + e.message);
+    } finally {
+      clearTimeout(timer);
     }
 
-    const text = await resp.text();
     let data;
     try { data = JSON.parse(text); }
     catch {
       throw new Error(`رد الـ Worker مش JSON (HTTP ${resp.status}) — ${text.slice(0, 140)}`);
     }
 
-    if (resp.status === 401) throw new Error('Unauthorized — الـ Worker Secret غلط أو النسخة محتاجة Promote');
+    // 401 من بوابة السر بس ({ error: 'Unauthorized' }) = سر غلط. verify_employee بيرجّع 401 كمان للرقم السري الغلط
+    // برسالته — كانت بتتعرض «الـ Worker Secret غلط» فالموظف يروح يغيّر سر سليم.
+    if (resp.status === 401 && (!data.error || data.error === 'Unauthorized'))
+      throw new Error('Unauthorized — الـ Worker Secret غلط أو النسخة محتاجة Promote');
     if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
     return data;
   }
@@ -1608,6 +1707,7 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
   // بتولّع تحذير كاذب دايم، والتحذير الكاذب الدايم بيتعوّد عليه الموظف.
   let workerVersion = null;
   async function checkWorkerVersion() {
+    if (!isConfigured()) return;   // 🔴 من غيره الإعدادات بتفتح لوحدها فوق شاشة الدخول على أي جهاز جديد (Step 2 بند 29)
     try {
       const d = await apiGet('get_config');
       workerVersion = d.version || null;
@@ -1620,22 +1720,105 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
       + `التحديث على ما يبدو ما نزلش. راجع Deployments و Promote في كلاودفلير.`, 'error', 7000);
   }
 
-  // ── الفحص الذاتي — ممنوع يعرض قيمة أي سر ────────────────────────
+  // ── §SHELL-JS::diag — فحص النظام (modals-patterns.md § 1ب · Standards #55) ─────
+  // منسوخ من templates/21_app-shell.html. الـ Worker هنا بيبعت checks بشكل { name, ok, info }
+  // (مش label/detail) — runDiag بيحوّلها قبل renderDiag، وبيضيف سطرين كانوا في العرض القديم:
+  // نسخة الـ Worker (ℹ️) والـ Origin (✅/❌ من originAllowed). ممنوع يعرض قيمة أي سر (مسؤولية الـ Worker).
+  const DIAG_LONG  = 120;   // قيمة ✅/ℹ️ أطول من كده بتتطوي. ❌ و⚠️ مابيتطووش أبدًا
+  const DIAG_ORDER = { fail: 0, warn: 1, ok: 2, info: 3 };
+  const DIAG_ICON  = { fail: '❌', warn: '⚠️', ok: '✅', info: 'ℹ️' };
+
+  // بيفهم شكلين checks (مصفوفة · كائن) — ecommoda-worker-builder § شكل checks
+  function diagRows(checks) {
+    if (Array.isArray(checks)) return checks.map(c => ({
+      // من غير ok = معلومة، مش نجاح
+      state: c?.ok == null ? 'info' : (c.ok ? 'ok' : 'fail'),
+      label: String(c?.label ?? c?.name ?? '—'),
+      value: c?.detail,
+    }));
+    if (!checks) return [];
+    if (typeof checks !== 'object') return [{ state: 'info', label: 'checks', value: checks }];
+    return Object.entries(checks).map(([k, v]) => {
+      let state = 'info';
+      if (/(Error|Warning)$/.test(k))        state = 'warn';
+      else if (/^FAILED/i.test(String(v)))   state = 'fail';
+      else if (v === 'ok' || v === true)     state = 'ok';
+      else if (v === false)                  state = 'fail';
+      return { state, label: k, value: v };
+    });
+  }
+
+  function diagItemHtml(r) {
+    const v = r.value;
+    const text = v == null ? ''
+      : Array.isArray(v) && v.every(x => typeof x !== 'object') ? v.join(', ')
+      : typeof v === 'object' ? JSON.stringify(v) : String(v);
+    // bdi إلزامي: ℹ حرف LTR، فمن غير العزل الأيقونة والعدد بيتلخبطوا جنب اسم إنجليزي
+    const head = `<bdi>${DIAG_ICON[r.state]}</bdi> <b><bdi>${esc(r.label)}</bdi></b>`;
+    if (!text) return `<div class="diag-row ${r.state}">${head}</div>`;
+
+    const dir = /[\u0600-\u06FF]/.test(text) ? 'rtl' : 'ltr';   // القيم الإنجليزي LTR
+    const foldable = (r.state === 'ok' || r.state === 'info') && text.length > DIAG_LONG;
+    if (!foldable)
+      return `<div class="diag-row ${r.state}">${head} — <span class="diag-val" dir="${dir}">${esc(text)}</span></div>`;
+
+    const parts = text.split(/\s*[,،]\s*/).filter(Boolean).length;
+    const size = parts > 5 ? `${parts.toLocaleString('en-US')} عنصر`
+                           : `${text.length.toLocaleString('en-US')} حرف`;
+    return `<details class="diag-row ${r.state}"><summary>${head} — ${size}</summary>`
+         + `<div class="diag-long" dir="${dir}">${esc(text)}</div></details>`;
+  }
+
+  function renderDiag(data) {
+    let rows = diagRows(data?.checks);
+
+    if (!rows.length) {
+      // رد من غير checks: بيتعرض زي ما هو، ومايتحسبش نجاح
+      const rest = Object.entries(data || {}).filter(([k]) => !['ok', 'success', 'checks'].includes(k));
+      rows = rest.map(([k, v]) => ({
+        state: /(error|warning)$/i.test(k) && v ? 'warn' : 'info', label: k, value: v,
+      }));
+      rows.push({ state: rest.length ? 'warn' : 'fail', label: 'checks', value: 'الـ Worker رد من غير checks' });
+    }
+    if (data?.ok === false && !rows.some(r => r.state === 'fail'))
+      rows.push({ state: 'fail', label: 'ok = false', value: data.error || 'الـ Worker قال إن الفحص فشل' });
+
+    const n = { fail: 0, warn: 0, ok: 0, info: 0 };
+    rows.forEach(r => n[r.state]++);
+    const tone = n.fail ? 'fail' : n.warn ? 'warn' : n.ok ? 'ok' : 'info';
+    const summary = Object.keys(DIAG_ORDER)
+      .map(s => `<bdi dir="rtl"><bdi>${DIAG_ICON[s]}</bdi> ${n[s].toLocaleString('en-US')}</bdi>`).join(' · ');
+
+    document.getElementById('diagResult').innerHTML =
+      `<div class="diag-summary ${tone}">${summary}</div>`
+      + [...rows].sort((a, b) => DIAG_ORDER[a.state] - DIAG_ORDER[b.state]).map(diagItemHtml).join('');
+  }
+
   async function runDiag() {
-    const box = $('diagResult');
-    box.innerHTML = '<span style="color:var(--text-secondary)">⏳ جاري الفحص...</span>';
+    const btn = document.getElementById('diagBtn');
+    const box = document.getElementById('diagResult');
+    if (btn.disabled) return;
+    // لازم قبل apiGet: من غيره apiGet بيعيد فتح الإعدادات ويمسح السر المكتوب ولسه ما اتحفظش
+    if (!isConfigured()) {
+      box.innerHTML = '<div class="diag-row fail">❌ احفظ الـ WORKER SECRET الأول وبعدين افحص</div>';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = '⏳ جارٍ الفحص…';
+    box.innerHTML = '';
     try {
       const d = await apiGet('diag');
-      const line = (ok, nm, info) =>
-        `<div class="diag-line"><span class="d-ic">${ok ? '✅' : '❌'}</span>`
-        + `<span class="d-nm">${esc(nm)}</span><span class="d-in">${esc(info)}</span></div>`;
-      let html = line(true, 'Worker version', d.version || '—');
-      html += line(!!d.originAllowed, 'CORS origin', `${d.origin} — ${d.originAllowed ? 'مسموح' : 'غير مسموح'}`);
-      (d.checks || []).forEach(c => { html += line(c.ok, c.name, c.info); });
-      box.innerHTML = html;
-    } catch (err) {
-      box.innerHTML = `<div class="diag-line"><span class="d-ic">❌</span>`
-        + `<span class="d-in" style="color:var(--red)">${esc(err.message)}</span></div>`;
+      if (Array.isArray(d?.checks)) d.checks = [
+        { name: 'Worker version', detail: d.version || '—' },
+        { name: 'CORS origin', ok: !!d.originAllowed, detail: `${d.origin} — ${d.originAllowed ? 'مسموح' : 'غير مسموح'}` },
+        ...d.checks.map(c => ({ name: c.name, ok: c.ok, detail: c.info })),   // { name, ok, info } → شكل القالب
+      ];
+      renderDiag(d);
+    } catch (e) {
+      box.innerHTML = `<div class="diag-row fail">❌ <b>الفحص ما اتنفّذش</b> — ${esc(e.message)}</div>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🩺 افحص الأداة والاتصالات';
     }
   }
 
@@ -1682,14 +1865,14 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
     try {
       const d1 = await apiPost('resolveByName', { orderName: '#' + raw });
       if (!d1.success || !d1.orderId) {
-        showToast('⚠️ #' + raw + ' غير موجود', 'warn');
+        showToast('⚠️ #' + raw + ' غير موجود', 'warning');
         btn.disabled = false; btn.textContent = 'استعلام';
         return;
       }
 
       const d2 = await apiPost('preview', { orderId: d1.orderId });
       if (!d2.success) {
-        showToast('⚠️ خطأ في الاستعلام', 'warn');
+        showToast('⚠️ خطأ في الاستعلام', 'warning');
         btn.disabled = false; btn.textContent = 'استعلام';
         return;
       }
@@ -1714,7 +1897,7 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
       renderOrderCard();
 
     } catch (err) {
-      showToast('⚠️ ' + (err.message || 'خطأ في الاتصال'), 'warn');
+      showToast('تعذّر الاستعلام — ' + (err.message || 'خطأ في الاتصال'), 'error');
     }
 
     btn.disabled = false; btn.textContent = 'استعلام';
@@ -1783,7 +1966,7 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
   // ── Confirm & Register ────────────────────────────────────────────
   function confirmRegister() {
     if (!currentOrder || !currentOrder.canMarkAsPaid || currentOrder.alreadyPreReg) return;
-    if (!currentEmployee) { showToast('⚠️ سجّل دخول أولاً', 'warn'); return; }
+    if (!currentEmployee) { showToast('⚠️ سجّل دخول أولاً', 'warning'); return; }
 
     const o = currentOrder;
     const cc = o.amount - o.shippingAmount;
@@ -1844,7 +2027,7 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
         showResult(status, title, detail, data.actions || [], warnings);
         if (status === 'warning') {
           playBeep('error');
-          showToast('⚠️ تم جزئيًا — فيه خطوة ما تمّتش، راجع التفاصيل', 'warn', 6000);
+          showToast('⚠️ تم جزئيًا — فيه خطوة ما تمّتش، راجع التفاصيل', 'warning', 6000);
         }
         $('orderInput').value = '';
         // اقرا السجل من D1 بدل ما تحقن صف محلي — الصف المحقون كان بيدّي
@@ -1892,17 +2075,18 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
     $('resultActions').innerHTML = '';
   }
 
-  const TOAST_BG = { success: 'var(--success)', warn: 'var(--gold)', error: 'var(--red)', ok: 'var(--purple)' };
+  // الأنواع: success · error · warning · neutral (Standards #41) — اللون من كلاس .toast-<type> مش style
+  const TOAST_TYPES = ['success', 'error', 'warning', 'neutral', 'warn', 'info', 'ok'];
   let _toastTimer = null;
-  function showToast(msg, type = 'ok', duration = 0) {
+  function showToast(msg, type = 'neutral', duration = 0) {
     const t = $('toast');
+    if (!TOAST_TYPES.includes(type)) type = 'neutral';
     t.textContent = msg;
-    // 'error' كان بيقع على اللون البنفسجي (شكل النجاح) — دلوقتي كل نوع بلونه
-    t.style.background = TOAST_BG[type] || TOAST_BG.ok;
-    t.classList.add('show');
+    t.className = `toast toast-${type} show`;
+    t.setAttribute('role', type === 'error' ? 'alert' : 'status');
     clearTimeout(_toastTimer);
     _toastTimer = setTimeout(() => t.classList.remove('show'),
-      duration || (type === 'error' ? 5000 : type === 'warn' ? 3000 : 1800));
+      duration || (type === 'error' ? 5000 : (type === 'warning' || type === 'warn') ? 3000 : 1800));
   }
 
 
@@ -2074,14 +2258,14 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
       return;
     }
     clearExportWarn();
-    showToast('⏳ جاري تجهيز الملف...', 'ok', 4000);
+    showToast('⏳ جاري تجهيز الملف...', 'neutral', 4000);
 
     let data;
     try { data = await apiGet('get_logs_export', LG.params()); }
     catch (err) { showToast('فشل التصدير: ' + err.message, 'error'); return; }
 
     const entries = data.entries || [];
-    if (!entries.length) { showToast('مفيش عمليات للتصدير', 'warn'); return; }
+    if (!entries.length) { showToast('مفيش عمليات للتصدير', 'warning'); return; }
 
     const wb = new ExcelJS.Workbook();
     const ws = wb.addWorksheet('Pre-Register');
@@ -2123,7 +2307,7 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
     const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `prereg-export-${new Date().toISOString().slice(0, 10)}.xlsx`;
+    a.download = `prereg-export-${cairoDateStr()}.xlsx`;   // H-9: اليوم بتوقيت القاهرة مش UTC (بعد ١٠/١١ بالليل كان بيكتب بكرة)
     a.click();
     URL.revokeObjectURL(a.href);
 
@@ -2177,7 +2361,7 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
   async function loadEmployeesList() {
     const sel = $('loginSelect'), status = $('loginStatus');
     clearLoginAlert();
-    sel.innerHTML = '<option value="">— اختر —</option>';
+    sel.innerHTML = '<option value="">اختر اسمك للمتابعة</option>';
     sel.disabled = true;
 
     if (!isConfigured()) {
@@ -2189,6 +2373,7 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
 
     status.className = 'login-status info';
     status.textContent = 'جارٍ تحميل قائمة الموظفين...';
+    setLoginBusy(true);   // Standards #59 — أي نداء async متلفّ بالقفل (setLoginBusy(false) في finally هي اللي بتفتح القايمة)
 
     try {
       const data = await apiGet('get_employees');
@@ -2200,13 +2385,15 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
         empNames[e.username] = e.display_name;   // للعرض في جدول السجل
       });
       // نفس القايمة بتغذّي فلتر الموظف في السجل — مفيش أسماء hardcoded
-      sel.disabled = false;
+      renderQuickPick();   // chips بعد ما القايمة اتحمّلت (Standards #59) — setLoginBusy(false) هي اللي بتفتح القايمة لو فيها موظفين
       status.className = employees.length ? 'login-status info' : 'login-status warn';
-      status.textContent = employees.length ? 'اختر الموظف للمتابعة.' : 'لا يوجد موظفون نشطون.';
+      status.textContent = employees.length ? '' : 'لا يوجد موظفون نشطون.';   // #34: الإرشاد في placeholder القايمة
     } catch (err) {
       status.className = 'login-status error';
       status.textContent = 'تعذّر تحميل قائمة الموظفين.';
       showLoginAlert(err.message || 'تعذّر تحميل قائمة الموظفين.');
+    } finally {
+      setLoginBusy(false);
     }
   }
 
@@ -2221,39 +2408,46 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
     if (!username) { renderLoginMode('employee'); return; }
 
     renderLoginMode('employee');
+    setLoginBusy(true);   // Standards #59 — القايمة والكيباد والـ chips مقفولين لحد ما check_employee يرجع
     $('loginSub').textContent = 'جارٍ التحقق من الحساب...';
 
     try {
       const data = await apiGet('check_employee', { username });
-      if (!data.exists) {
-        showLoginAlert('المستخدم غير موجود');
-        sel.value = ''; renderLoginMode('employee'); playBeep('error'); return;
-      }
-      if (!data.isActive) {
-        showLoginAlert('الحساب موقوف — تواصل مع المسؤول');
-        sel.value = ''; renderLoginMode('employee'); playBeep('error'); return;
-      }
+      if (!data.exists)   throw new Error('المستخدم غير موجود');
+      // isActive check — rejects suspended accounts even with correct PIN
+      if (!data.isActive) throw new Error('الحساب موقوف — تواصل مع المسؤول');
       renderLoginMode(data.hasPin ? 'existing' : 'new');
     } catch (err) {
+      // ⚠️ الترتيب إلزامي (Standards #59): renderLoginMode الأول (أول حاجة بتعملها clearLoginAlert)
+      //    وبعدها showLoginAlert. العكس = الرسالة تظهر لحظة وتتمسح والموظف مايشوفهاش.
+      sel.value = '';
+      renderLoginMode('employee');
       showLoginAlert(err.message || 'تعذّر التحقق من الحساب');
-      sel.value = ''; renderLoginMode('employee'); playBeep('error');
+      playBeep('error');
+    } finally {
+      setLoginBusy(false);
     }
   }
 
+  // (Standards #58) pinLabel اتشال — #loginSub سطر الإرشاد الوحيد، والنص «الرقم السري» مش PIN (أسماء الكود pin* زي ما هي)
   function renderLoginMode(mode) {
     loginMode = mode;
-    const pinZone = $('pinZone'), pinLabel = $('pinLabel'), primary = $('loginPrimaryBtn'), secondary = $('loginSecondaryBtn');
+    const pinZone = $('pinZone'), primary = $('loginPrimaryBtn'), secondary = $('loginSecondaryBtn');
+    // Standards #59: setLoginBusy(true, text) بتحفظ نص الزرار، ولو الوضع اتغيّر جوّه النداء
+    // setLoginBusy(false) كانت بترجّع النص القديم فوق الجديد
+    delete primary.dataset.prevText;
     pinZone.classList.toggle('visible', mode !== 'employee');
     primary.classList.toggle('visible', mode !== 'employee');
     secondary.classList.toggle('visible', mode === 'confirm');
     resetPinState(false);
     clearLoginAlert();
+    if (mode === 'employee') renderQuickPick(); else hideQuickPick();
 
     const sub = $('loginSub');
-    if (mode === 'employee') { sub.textContent = 'اختر اسمك للمتابعة'; pinLabel.textContent = 'أدخل الـ PIN'; primary.textContent = 'دخول'; primary.disabled = true; return; }
-    if (mode === 'existing')  { sub.textContent = 'أدخل الـ PIN'; pinLabel.textContent = 'أدخل الـ PIN'; primary.textContent = 'دخول'; primary.disabled = true; return; }
-    if (mode === 'new')       { sub.textContent = 'أول مرة؟ أنشئ PIN من 4 أرقام'; pinLabel.textContent = 'أنشئ PIN جديد'; primary.textContent = 'متابعة'; primary.disabled = true; return; }
-    if (mode === 'confirm')   { sub.textContent = 'أعد إدخال الـ PIN للتأكيد'; pinLabel.textContent = 'تأكيد الـ PIN'; primary.textContent = 'تأكيد وتسجيل الدخول'; primary.disabled = true; }
+    if (mode === 'employee') { sub.textContent = ''; primary.textContent = 'دخول'; primary.disabled = true; return; }   // #34: الإرشاد في placeholder القايمة
+    if (mode === 'existing')  { sub.textContent = 'أدخل الرقم السري'; primary.textContent = 'دخول'; primary.disabled = true; return; }
+    if (mode === 'new')       { sub.textContent = 'أول مرة؟ أنشئ رقم سري من 4 أرقام'; primary.textContent = 'متابعة'; primary.disabled = true; return; }
+    if (mode === 'confirm')   { sub.textContent = 'أعد إدخال الرقم السري للتأكيد'; primary.textContent = 'تأكيد وتسجيل الدخول'; primary.disabled = true; }
   }
 
   function restartNewPinFlow() { pendingNewPin = ''; renderLoginMode('new'); }
@@ -2302,10 +2496,10 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
     setLoginBusy(true, '⏳ جاري التحقق...');
     try {
       const data = await apiPost('verify_employee', { username, pin });
-      if (!data.ok) { await presentLoginPinError('PIN خطأ — حاول مرة أخرى'); return; }
+      if (!data.ok) { await presentLoginPinError('الرقم السري غير صحيح — حاول مرة أخرى'); return; }
       await finishLogin(username, data.displayName, data.logged);
     } catch (err) {
-      await presentLoginPinError(err.message || 'PIN خطأ');
+      await presentLoginPinError(err.message || 'الرقم السري غير صحيح');
     } finally {
       setLoginBusy(false);
     }
@@ -2314,34 +2508,76 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
   async function registerNewPinAndLogin() {
     const username = $('loginSelect').value;
     const confirmPin = pinDigits.join('');
-    if (confirmPin !== pendingNewPin) {
-      await presentLoginPinError('الـ PIN غير متطابق — حاول مرة أخرى');
-      pendingNewPin = ''; renderLoginMode('new'); return;
-    }
     setLoginBusy(true, '⏳ جاري التسجيل...');
     try {
+      // Standards #59: فحص عدم التطابق جوّه القفل — اهتزاز الخطأ (760ms) await، والكيباد لازم يفضل مقفول طوله
+      if (confirmPin !== pendingNewPin) {
+        await presentLoginPinError('الرقم السري غير متطابق — حاول مرة أخرى');
+        pendingNewPin = ''; renderLoginMode('new'); return;
+      }
       const reg = await apiPost('register_pin', { username, pin: pendingNewPin });
-      if (reg && reg.ok === false) { await presentLoginPinError(reg.error || 'تعذّر تسجيل الـ PIN'); return; }
+      if (reg && reg.ok === false) { await presentLoginPinError(reg.error || 'تعذّر تسجيل الرقم السري'); return; }
       const data = await apiPost('verify_employee', { username, pin: pendingNewPin });
       if (!data.ok) { await presentLoginPinError(data.error || 'تعذّر تسجيل الدخول'); return; }
       await finishLogin(username, data.displayName, data.logged);
     } catch (err) {
-      await presentLoginPinError(err.message || 'تعذّر تسجيل الـ PIN');
+      await presentLoginPinError(err.message || 'تعذّر تسجيل الرقم السري');
     } finally {
       setLoginBusy(false);
     }
   }
 
+  // ── Quick-pick chips (Standards #58) — المفتاح مشتق من LS_SECRET (prereg_recent_users)، مش ثابت تاني ──
+  const LS_RECENT_USERS = (typeof LS_SECRET === 'string')
+    ? LS_SECRET.replace(/_worker_secret$/, '_recent_users')
+    : 'login_recent_users';
+  const MAX_RECENT_USERS = 2;
+  function getRecentUsers() {
+    try {
+      const list = JSON.parse(localStorage.getItem(LS_RECENT_USERS) || '[]');
+      return list.filter(u => u && typeof u.username === 'string' && u.username).slice(0, MAX_RECENT_USERS);
+    } catch { return []; }
+  }
+  function saveRecentUser(username, displayName) {
+    let list = getRecentUsers().filter(u => u.username !== username);
+    list.unshift({ username, displayName });
+    list = list.slice(0, MAX_RECENT_USERS);
+    try { localStorage.setItem(LS_RECENT_USERS, JSON.stringify(list)); } catch {}
+  }
+  function renderQuickPick() {
+    const box = $('quickPick'), row = $('quickPickRow'), sel = $('loginSelect');
+    // Standards #59: chips لأسماء موجودة في القايمة المحمّلة بس، ومخفية طول ما فيه موظف مختار،
+    // وبتتعمل disabled أثناء الـ busy بدل ما تتخفي (وإلا اختفت للأبد بعد رفض حساب)
+    const list = sel.value ? [] : getRecentUsers().filter(u => [...sel.options].some(o => o.value === u.username));
+    if (!list.length) { box.style.display = 'none'; row.innerHTML = ''; return; }
+    box.style.display = '';
+    row.innerHTML = list.map(u =>
+      `<button type="button" class="qp-chip"${isLoginBusy ? ' disabled' : ''} onclick="quickPickSelect('${esc(u.username)}')">👤 ${esc(u.displayName)}</button>`
+    ).join('');
+  }
+  function hideQuickPick() { $('quickPick').style.display = 'none'; }
+  function quickPickSelect(username) {
+    if (isLoginBusy) return;
+    const sel = $('loginSelect');
+    if (![...sel.options].some(o => o.value === username)) return;
+    sel.value = username;
+    handleEmployeeChange();
+  }
+
+  // ⚠️ قايمة الأزرار المقفولة محددة بالنص (Standards #59): الكيباد · القايمة · chips الاختيار السريع · زرار الدخول.
+  // ⛔ زرار الإعدادات وزرار الرجوع مايتقفلوش — النداء بياخد لحد ٩٠ ثانية، والإعدادات الطريق الوحيد لتصليح سر غلط.
   function setLoginBusy(active, text = '') {
     isLoginBusy = active;
-    const primary = $('loginPrimaryBtn');
+    const primary = $('loginPrimaryBtn'), sel = $('loginSelect');
     document.querySelectorAll('#pinKeypad .pin-key').forEach(b => b.disabled = active);
-    $('loginSelect').disabled = active || !isConfigured();
-    if (active) {
+    document.querySelectorAll('#quickPickRow .qp-chip').forEach(b => b.disabled = active);
+    // القايمة بتتفتح بس لو فيها موظفين (options > placeholder) — فشل التحميل يسيبها مقفولة
+    sel.disabled = active || !isConfigured() || sel.options.length <= 1;
+    if (active && text) {
       primary.dataset.prevText = primary.textContent;
-      primary.textContent = text || primary.textContent;
+      primary.textContent = text;
       primary.disabled = true;
-    } else {
+    } else if (!active) {
       primary.textContent = primary.dataset.prevText || primary.textContent;
       delete primary.dataset.prevText;
       updatePrimaryLoginState();
@@ -2374,21 +2610,32 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
 
   async function finishLogin(username, displayName, logged = true) {
     currentEmployee = { username, displayName };
+    saveRecentUser(username, displayName);   // Standards #58 — quick-pick chips
     $('loginOverlay').classList.add('hidden');
+    hideLoginNotice();
+    idleStart();                       // §IDLE-JS — يبدأ عدّاد عدم النشاط
     $('activeUserBtn').textContent = '👤 ' + displayName;
     showToast(`أهلاً ${displayName} 👋`, 'success');
     playBeep('success');
     // الدخول نفسه تم — بس السجل ناقص، والموظف يعرف
-    if (logged === false) showToast('⚠️ الدخول تم لكن ما اتسجلش في السجل', 'warn', 5000);
+    if (logged === false) showToast('⚠️ الدخول تم لكن ما اتسجلش في السجل', 'warning', 5000);
     setTimeout(() => $('orderInput')?.focus(), 100);
     checkWorkerVersion();
     // السجل بقى تاب مستقل — بيتحمّل lazy أول ما الموظف يفتحه (switchMainTab)
   }
 
-  function doLogout() { showConfirm('تسجيل الخروج؟', performLogout); }
+  // ⚠️ الخروج اليدوي من غير أي تأكيد (Standards #52 — idle-logout.md § ٤). الحارس الوحيد: عملية كتابة شغّالة.
+  function doLogout() {
+    if (isIdleBlocked()) { showToast('فيه عملية بتتنفّذ دلوقتي — استنى لحد ما تخلص', 'warning'); return; }
+    performLogout('manual');
+  }
 
-  async function performLogout() {
+  // reason: 'manual' | 'idle' — نفس المسار للاتنين
+  async function performLogout(reason = 'manual') {
+    idleStop();
     if (currentEmployee) apiGet('log_logout', { username: currentEmployee.username }).catch(() => {});
+    closeConfirm();
+    if ($('delOverlay').classList.contains('open')) { delBusy = false; closeDeleteModal(); }
 
     currentOrder = null;
     hideOrderCard();
@@ -2415,7 +2662,75 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
     clearLoginAlert();
 
     $('loginOverlay').classList.remove('hidden');
+    if (reason === 'idle') showLoginNotice('تم تسجيل خروج تلقائي لعدم النشاط');
     loadEmployeesList();
+  }
+
+  function showLoginNotice(msg) { const el = $('loginNotice'); if (!el) return; el.textContent = msg; el.classList.add('visible'); }
+  function hideLoginNotice()    { $('loginNotice')?.classList.remove('visible'); }
+
+  // ══════════════════════════════════════════════════════════════
+  // §IDLE-JS — الخروج التلقائي لعدم النشاط (Standards #52 · templates/22_login-screen.html)
+  // القاعدة: 60 دقيقة لكل الأدوات من غير استثناء. التفاصيل: references/idle-logout.md
+  // ══════════════════════════════════════════════════════════════
+  const IDLE_TIMEOUT_MIN  = 60;     // ← ثابت موحّد — ممنوع تغييره لأداة بعينها
+  const IDLE_WARN_SEC     = 60;     // التحذير قبل الخروج بدقيقة
+  const IDLE_CHECK_MS     = 30000;  // فحص كل 30 ثانية (مقارنة وقت فعلي — مش setTimeout واحد طويل)
+  const IDLE_THROTTLE_MS  = 10000;  // أقصى تكرار لتسجيل النشاط
+  let   idleLastActivity  = Date.now();
+  let   idleTicker        = null;
+  let   idleFastTicker    = null;   // عدّ تنازلي كل ثانية طول ما البانر ظاهر
+
+  // CUSTOMIZE: true طول ما فيه عملية كتابة شغّالة — التسجيل على شوبيفاي (isProcessing) أو حذف سجل (delBusy)
+  function isIdleBlocked() { return !!isProcessing || !!delBusy; }
+
+  function idleMark() {
+    const now = Date.now();
+    if (now - idleLastActivity < IDLE_THROTTLE_MS) return;
+    idleLastActivity = now;
+    idleHideWarn();
+  }
+  // أحداث حقيقية بس — mousemove ممنوع، والـ polling/network مابيعدّش نشاط
+  ['keydown', 'pointerdown', 'wheel', 'touchstart', 'scroll'].forEach(ev =>
+    document.addEventListener(ev, idleMark, { capture: true, passive: true })
+  );
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) idleTick(); });
+  window.addEventListener('focus', idleTick);
+
+  function idleStart() {
+    idleLastActivity = Date.now();
+    clearInterval(idleTicker);
+    idleTicker = setInterval(idleTick, IDLE_CHECK_MS);
+  }
+  function idleStop() {
+    clearInterval(idleTicker);
+    idleTicker = null;
+    idleHideWarn();
+  }
+  function idleStay() {                 // زرار "أنا موجود"
+    idleLastActivity = Date.now();
+    idleHideWarn();
+  }
+  function idleTick() {
+    if (!currentEmployee) return;
+    const limit = IDLE_TIMEOUT_MIN * 60000;
+    if (isIdleBlocked()) { idleLastActivity = Date.now(); idleHideWarn(); return; }
+    const idleMs = Date.now() - idleLastActivity;
+    if (idleMs >= limit) { performLogout('idle'); return; }
+    const remainMs = limit - idleMs;
+    if (remainMs <= IDLE_WARN_SEC * 1000) idleShowWarn(Math.ceil(remainMs / 1000));
+    else idleHideWarn();
+  }
+  function idleShowWarn(sec) {
+    $('idleWarnText').textContent = `سيتم تسجيل الخروج لعدم النشاط بعد ${sec} ثانية`;
+    $('idleWarnAsk').textContent  = `هل أنت موجود يا ${currentEmployee ? currentEmployee.displayName : ''}؟`;
+    $('idleWarn').classList.add('visible');
+    if (!idleFastTicker) idleFastTicker = setInterval(idleTick, 1000);
+  }
+  function idleHideWarn() {
+    $('idleWarn')?.classList.remove('visible');
+    clearInterval(idleFastTicker);
+    idleFastTicker = null;
   }
 
   function updateLoginSettingsBtn() {
@@ -3897,7 +4212,7 @@ body.col-resizing,body.col-resizing *{cursor:col-resize!important;user-select:no
   // ── حذف سجل «اتمسح بدون تحصيل مسجّل» من D1 (تاب المعلّقة بس) ─────────
   // حذف فعلي مالوش تراجع — مودال تأكيد + PIN الموظف، والـ Worker بيتحقق من الحالة تاني (مش بنثق في الواجهة).
   function askDelete(btn) {
-    if (!currentEmployee) { showToast('⚠️ سجّل دخول أولاً', 'warn'); return; }
+    if (!currentEmployee) { showToast('⚠️ سجّل دخول أولاً', 'warning'); return; }
     openDeleteModal({ orderId: btn.dataset.pddel, orderName: btn.dataset.pdname, regs: +btn.dataset.pdregs || 1 }, () => { fetchNow(); });
   }
 
