@@ -7,7 +7,7 @@
 **بتعمل إيه:** الموظف بيسجّل دفع أوردر COD مسبقًا على شوبيفاي (capture transaction)
 قبل التحصيل الفعلي من المندوب، وبيتحطّ مفتاح "معلّق" في KV لحد ما التحصيل يتم.
 **مين بيستخدمها:** حسابات · تحصيل COD
-**الإصدار:** Worker `v2.10.0` · الواجهة `v2.8.0`   ← الاتنين مستقلين، طبيعي يختلفوا
+**الإصدار:** Worker `v2.11.0` · الواجهة `v2.8.0`   ← الاتنين مستقلين، طبيعي يختلفوا
 
 ## الروابط
 
@@ -26,10 +26,10 @@
 | `preRegister` | capture على شوبيفاي + مفتاح KV + ميتافيلد + سجل D1 |
 | `checkPending` / `clearPending` / `listPending` | **API داخلي لـ `cod-payment-center-worker` — شكل الرد مقفول، ممنوع تغييره** |
 | `check_employee` / `register_pin` / `verify_employee` / `log_logout` / `get_employees` | Universal D1 Auth |
-| `get_logs` / `get_logs_count` / `get_logs_export` / `get_logs_facets` | سجل العمليات — فلترة (`employees` · `results` (`success`/`warning`/`none`) · `orders` · `amountFrom`/`amountTo` · `search` · `dateFrom`/`dateTo` — **يوم بتوقيت القاهرة**) وترتيب (`sortKey`/`sortDir`) وصفحات، كلهم server-side. `get_logs_facets` بيرجّع عدّاد كل موظف/نتيجة مقابل الفلاتر التانية. التصدير بيرجّع `cap`/`total`/`truncated` |
+| `get_logs` / `get_logs_count` / `get_logs_export` / `get_logs_facets` | سجل العمليات — فلترة (`employees` · `results` (`success`/`warning`/`none`) · `orders` · `amountFrom`/`amountTo` · `search` · `dateFrom`/`dateTo` — **يوم بتوقيت القاهرة**) وترتيب (`sortKey` ∈ `timestamp`·`employee`·`order_name`·`value_after` + `sortDir` — أي قيمة برّه القايمة = الافتراضي `timestamp DESC, id DESC`) وصفحات (`limit` 1..100 · `offset` ≥ 0 — قيمة مش رقم بترجع للافتراضي)، كلهم server-side. `get_logs_facets` بيرجّع عدّاد كل موظف/نتيجة مقابل الفلاتر التانية. التصدير بيرجّع `cap`/`total`/`truncated` |
 | `pending_details` | تابا «المعلّقة» و«المحصّلة» — `scope=pending\|collected` (الـ Worker بيقصر الحالات: المعلّقة = `pending`/`stale`/`cleared`/`kv_only` · المحصّلة = `collected`) — **GET · قراءة بس.** KV + D1 (التسجيل + التحصيل) + شوبيفاي الحية بنداء `nodes` واحد. فلترة (`statuses` · `employees` · `orders` · `amountFrom`/`amountTo` · `dateFrom`/`dateTo` · `timeFrom`/`timeTo` · `couriers` (المندوب **الحي** من شوبيفاي) · `items` · `cAmountFrom`/`cAmountTo` · `cDateFrom`/`cDateTo` · `cTimeFrom`/`cTimeTo` (التحصيل) · `fins` · `s1` · `s2` — القوايم الحرّة بتتفصل بـ `\|\|`) وترتيب (`sortKey`/`sortDir` — whitelist `PD_SORT`) وصفحات (≤100)، كلهم server-side. بيرجّع `facets` (عدّاد كل حالة/موظف/SKU، و`courierVocab` مفردات المندوب، وعدّادات المندوب/حالة شوبيفاي/S1/S2 الحية مقابل الفلاتر التانية) و`liveBlocked` لو فلتر حي اتجاوز السقف endpoint **منفصل** عن `listPending` (شكل ردّه مقفول) |
 | `delete_preregister` | **POST · حذف فعلي من D1** لصفوف `preregister` لأوردر حالته `cleared` بس. بيتحقق بالترتيب: PIN الموظف (`verifyEmployee` → 403 لو غلط، مش 401) ← فيه صفوف ← المفتاح **مش** في KV ← **مفيش** تحصيل `cod_payment/payment` بعد آخر تسجيل ← فحص KV تاني قبل الـ DELETE. بيحذف **كل** صفوف `preregister` للأوردر (مش الأحدث بس). **بيكتب صف تدقيق `type='preregister_delete'`** (`employee` = اللي حذف، `value_after = NULL` عشان ميدخلش في المجاميع، و`extra.deletedRows` = لقطة كاملة من الصفوف المحذوفة) في `db.batch()` واحد مع الـ DELETE (ذرّي). ظاهر في سجل العمليات كـ «🗑 اتحذف» وفلتر النتيجة `deleted`. ⚠️ لازم يتسجّل في `ecommoda-constants` §7 |
-| `diag` / `get_config` | فحص ذاتي + نسخة الـ Worker |
+| `diag` / `get_config` | فحص ذاتي + نسخة الـ Worker — من v2.11.0 `checks` فيها كمان «تطبيق شوبيفاي (Custom App)» و«شوبيفاي API version» (المطلوب · الفعلي) و`throttleStatus` و`actualQueryCost` (بنفس شكل `{ name, ok, info }`) |
 
 ## D1
 
@@ -228,12 +228,13 @@ git show b3f7906:index.js
 
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
-| ecommoda-worker-builder | v3.7.1 |
+| ecommoda-worker-builder | v4.6.1 |
 | ecommoda-html-builder | v8.7.0 |
 | ecommoda-constants | v6.5.0 (§1 API Version فقط — باقي البنود ماتراجعتش) |
 | shopify-graphql-helper | v3.4.0 (بنود ترقية 2026-10 فقط §1B — باقي البنود ماتراجعتش) |
 
-آخر مطابقة: 27-12-2026 · `index.js` v2.10.0 (ترقية Shopify Admin API 2026-01 → 2026-10 — GraphQL + REST `transactions.json`) · `index.html` v2.8.0
+آخر مطابقة: 28-12-2026 · `index.js` v2.11.0 (`worker-builder` v3.7.1 → v4.6.1: حارس `WORKER_SECRET` · OAuth retry · `extensions.cost` · ثابت `SHOPIFY_API_VERSION` واحد + سطري التطبيق والإصدار في `diag` · حراسة `limit`/`offset` + كاسر تعادل `id` في ترتيب السجل · `check-log-values.mjs` v3.2 — منطق `preRegister` وعقد `checkPending`/`clearPending`/`listPending` ما اتلمسوش؛ بنود v4.0.0 الـ 🔴 مالهاش أثر: الـ capture بـ REST مش `@idempotent` ومفيش `barcode` ولا gate شحن) · `index.html` v2.8.0
+(المطابقة اللي قبلها: 27-12-2026 · `index.js` v2.10.0 — ترقية Shopify Admin API 2026-01 → 2026-10)
 
 🔴 معلّقة: — لا شيء
 
@@ -291,6 +292,8 @@ git show b3f7906:index.js
 
 — لا شيء.
 
-آخر تحديث: 27-12-2026
+آخر تحديث: 28-12-2026 — مطابقة `ecommoda-worker-builder` v4.6.1 (Worker v2.11.0): حارس `WORKER_SECRET` + retry لـ OAuth + تكلفة الاستعلام وسطري التطبيق والإصدار في `diag` + حراسة صفحات السجل وكاسر تعادل الترتيب
+
+آخر تحديث قبله: 27-12-2026
 
 </div>
