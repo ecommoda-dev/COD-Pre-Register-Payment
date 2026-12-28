@@ -7,7 +7,7 @@
 **بتعمل إيه:** الموظف بيسجّل دفع أوردر COD مسبقًا على شوبيفاي (capture transaction)
 قبل التحصيل الفعلي من المندوب، وبيتحطّ مفتاح "معلّق" في KV لحد ما التحصيل يتم.
 **مين بيستخدمها:** حسابات · تحصيل COD
-**الإصدار:** Worker `v2.9.0` · الواجهة `v2.8.0`   ← الاتنين مستقلين، طبيعي يختلفوا
+**الإصدار:** Worker `v2.10.0` · الواجهة `v2.8.0`   ← الاتنين مستقلين، طبيعي يختلفوا
 
 ## الروابط
 
@@ -230,10 +230,10 @@ git show b3f7906:index.js
 |---|---|
 | ecommoda-worker-builder | v3.7.1 |
 | ecommoda-html-builder | v8.7.0 |
-| ecommoda-constants | v3.1.0 |
-| shopify-graphql-helper | v1.0.0 |
+| ecommoda-constants | v6.5.0 (§1 API Version فقط — باقي البنود ماتراجعتش) |
+| shopify-graphql-helper | v3.4.0 (بنود ترقية 2026-10 فقط §1B — باقي البنود ماتراجعتش) |
 
-آخر مطابقة: 10-11-2026 · `index.js` v2.9.0 · `index.html` v2.8.0
+آخر مطابقة: 27-12-2026 · `index.js` v2.10.0 (ترقية Shopify Admin API 2026-01 → 2026-10 — GraphQL + REST `transactions.json`) · `index.html` v2.8.0
 
 🔴 معلّقة: — لا شيء
 
@@ -291,6 +291,6 @@ git show b3f7906:index.js
 
 — لا شيء.
 
-آخر تحديث: 10-11-2026
+آخر تحديث: 27-12-2026
 
 </div>

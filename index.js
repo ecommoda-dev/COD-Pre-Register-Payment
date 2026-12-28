@@ -1,8 +1,9 @@
 /**
- * cod-pre-register-payment-worker  (v2.9.0 — تاب المعلّقة منفصل عن المحصّلة + المندوب الحالي من شوبيفاي + حذف سجل «اتمسح»)
+ * cod-pre-register-payment-worker  (v2.10.0 — ترقية Shopify Admin API 2026-01 → 2026-10: GraphQL + REST transactions.json)
+ *   v2.9.0 — تاب المعلّقة منفصل عن المحصّلة + المندوب الحالي من شوبيفاي + حذف سجل «اتمسح»
  *
- * skills: ecommoda-worker-builder v3.7.1 · ecommoda-constants v3.1.0 ·
- *         shopify-graphql-helper v1.0.0 · ecommoda-tool-migration-playbook (01-09-2026)
+ * skills: ecommoda-worker-builder v3.7.1 · ecommoda-constants v6.5.0 ·
+ *         shopify-graphql-helper v3.4.0 · ecommoda-tool-migration-playbook (27-12-2026)
  *
  * Env bindings required:
  *   WORKER_SECRET  — secret للحماية (Bearer)
@@ -29,7 +30,7 @@
 // §CONSTANTS
 // ══════════════════════════════════════════════════════
 const TOOL_NAME      = 'cod_preregister';
-const WORKER_VERSION = '2.9.0';
+const WORKER_VERSION = '2.10.0';
 
 // ══════════════════════════════════════════════════════
 // §CORS
@@ -391,7 +392,7 @@ async function shopifyGQL(env, token, query, variables = {}, opName = 'shopify')
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     let resp, text;
     try {
-      resp = await fetch(`https://${env.SHOP_DOMAIN}/admin/api/2026-01/graphql.json`, {
+      resp = await fetch(`https://${env.SHOP_DOMAIN}/admin/api/2026-10/graphql.json`, {
         method:  'POST',
         headers: { 'Content-Type': 'application/json', 'X-Shopify-Access-Token': token },
         body:    JSON.stringify({ query, variables }),
@@ -548,7 +549,7 @@ async function getOrderIdByName(env, orderNumber) {
 
 async function createTransaction(token, env, numericOrderId, amount) {
   const res = await fetch(
-    `https://${env.SHOP_DOMAIN}/admin/api/2026-01/orders/${numericOrderId}/transactions.json`,
+    `https://${env.SHOP_DOMAIN}/admin/api/2026-10/orders/${numericOrderId}/transactions.json`,
     {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Shopify-Access-Token': token },
