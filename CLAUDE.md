@@ -7,7 +7,7 @@
 **بتعمل إيه:** الموظف بيسجّل دفع أوردر COD مسبقًا على شوبيفاي (capture transaction)
 قبل التحصيل الفعلي من المندوب، وبيتحطّ مفتاح "معلّق" في KV لحد ما التحصيل يتم.
 **مين بيستخدمها:** حسابات · تحصيل COD
-**الإصدار:** Worker `v2.11.0` · الواجهة `v2.8.0`   ← الاتنين مستقلين، طبيعي يختلفوا
+**الإصدار:** Worker `v2.11.0` · الواجهة `v2.9.0`   ← الاتنين مستقلين، طبيعي يختلفوا
 
 ## الروابط
 
@@ -229,10 +229,12 @@ git show b3f7906:index.js
 | المهارة | الإصدار وقت آخر تعديل |
 |---|---|
 | ecommoda-worker-builder | v4.6.1 |
-| ecommoda-html-builder | v8.7.0 |
+| ecommoda-html-builder | v10.7.0 (ما عدا محرّك الجدول — مانع باسمه تحت) |
 | ecommoda-constants | v6.5.0 (§1 API Version فقط — باقي البنود ماتراجعتش) |
 | shopify-graphql-helper | v3.4.0 (بنود ترقية 2026-10 فقط §1B — باقي البنود ماتراجعتش) |
 
+آخر مطابقة (الواجهة): 28-12-2026 · `index.html` v2.9.0 — html-builder v8.7.0 → v10.7.0: نافذة الإعدادات #54 · فحص النظام الموحّد #55 (الـ Worker بيبعت `{ name, ok, info }` و`runDiag` بيحوّلها لشكل القالب + سطرا النسخة والـ Origin) · مهلة `apiRequest` ٩٠ ث (H-7) · أنواع التوست الأربعة #41 (`warn`/`ok` → `warning`/`success`/`neutral`) · الرمادي #48 · الخروج التلقائي ٦٠ د + خروج يدوي بلا تأكيد #52 (`isIdleBlocked` = `isProcessing` أو `delBusy`) · حارس `checkWorkerVersion` #29 · شاشة الدخول #34/#58/#59 · اسم ملف التصدير بيوم القاهرة (H-9) · رسالة 401: «Secret غلط» بس لو الرد `{ error: 'Unauthorized' }`. جسم `preRegister` و`delete_preregister` و`preview`/`resolveByName` اتقارن بالبايت قبل/بعد (jsdom) — صفر تغيير.
+📌 **محرّك الجدول (EcoTable — v10.5.0) مؤجّل بمانع باسمه:** السجل والمعلّقة والمحصّلة بيعرضوا **عدّاد جنب كل قيمة** في فلاتر القوايم (من `get_logs_facets` و`facets` في `pending_details` — حي مقابل الفلاتر التانية). `EcoTable` v1.0.0 في وضع server مابيعرضش عدّادات للقوايم (`items` = قيمة واسم بس) — التحويل يشيل ميزة شغّالة. الفك: خطاف عدّاد للقوايم في المحرّك نفسه (`table-engine.md` § 6) وبعدين التحويل بنفس الباراميترات. مفيش تعديل Worker مطلوب.
 آخر مطابقة: 28-12-2026 · `index.js` v2.11.0 (`worker-builder` v3.7.1 → v4.6.1: حارس `WORKER_SECRET` · OAuth retry · `extensions.cost` · ثابت `SHOPIFY_API_VERSION` واحد + سطري التطبيق والإصدار في `diag` · حراسة `limit`/`offset` + كاسر تعادل `id` في ترتيب السجل · `check-log-values.mjs` v3.2 — منطق `preRegister` وعقد `checkPending`/`clearPending`/`listPending` ما اتلمسوش؛ بنود v4.0.0 الـ 🔴 مالهاش أثر: الـ capture بـ REST مش `@idempotent` ومفيش `barcode` ولا gate شحن) · `index.html` v2.8.0
 (المطابقة اللي قبلها: 27-12-2026 · `index.js` v2.10.0 — ترقية Shopify Admin API 2026-01 → 2026-10)
 
@@ -292,7 +294,9 @@ git show b3f7906:index.js
 
 — لا شيء.
 
-آخر تحديث: 28-12-2026 — مطابقة `ecommoda-worker-builder` v4.6.1 (Worker v2.11.0): حارس `WORKER_SECRET` + retry لـ OAuth + تكلفة الاستعلام وسطري التطبيق والإصدار في `diag` + حراسة صفحات السجل وكاسر تعادل الترتيب
+آخر تحديث: 28-12-2026 — الواجهة v2.9.0: مطابقة `ecommoda-html-builder` v10.7.0 (تفاصيل في «بصمة المهارات»). مفاتيح localStorage: `prereg_worker_secret` + الجديد `prereg_recent_users` (chips الاختيار السريع، مشتق من `LS_SECRET`). صفر تعديل في الـ Worker ومسار التسجيل والحذف.
+
+آخر تحديث قبله: 28-12-2026 — مطابقة `ecommoda-worker-builder` v4.6.1 (Worker v2.11.0): حارس `WORKER_SECRET` + retry لـ OAuth + تكلفة الاستعلام وسطري التطبيق والإصدار في `diag` + حراسة صفحات السجل وكاسر تعادل الترتيب
 
 آخر تحديث قبله: 27-12-2026
 
